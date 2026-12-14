@@ -110,3 +110,29 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+#include "vmstat.h"
+uint64
+sys_vmprint(void)
+{
+  vmprint(myproc()->pagetable);
+  return 0;
+}
+uint64
+sys_vmstat(void)
+{
+  uint64 addr;
+  argaddr(0, &addr);
+  struct proc *p = myproc();
+  struct vmstat st = {0};
+  st.sz = p->sz;
+  for(uint64 va = 0; va < p->sz; va += PGSIZE) {
+    pte_t *pte = walk(p->pagetable, va, 0);
+    if(pte && (*pte & PTE_V) && (*pte & (PTE_R | PTE_W | PTE_X))) st.resident++;
+    else st.lazy++;
+  }
+  st.ptpages = vmptpages(p->pagetable);
+  st.freepages = vmfreepages();
+  return copyout(p->pagetable, p->sz, addr, (char *)&st, sizeof(st)) < 0 ? -1 : 0;
+}
+

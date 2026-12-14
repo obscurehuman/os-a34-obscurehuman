@@ -106,7 +106,12 @@ extern uint64 sys_sync(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
+extern uint64 sys_vmprint(void);
+extern uint64 sys_vmstat(void);
 static uint64 (*syscalls[])(void) = {
+[SYS_vmprint] sys_vmprint,
+[SYS_vmstat] sys_vmstat,
+
   // clang-format off
   [SYS_fork]    = sys_fork,
   [SYS_exit]    = sys_exit,
